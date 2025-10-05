@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>Jawaban Soal Data Cleansing</title>
+  <style>
+    body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #0f172a; color: #e5e7eb; overflow: hidden; }
+    .container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 8px; box-sizing: border-box; }
+    .panel { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 400px; }
+    .title { font-weight: 800; font-size: 1.2rem; text-align: center; margin-bottom: 10px; }
+    .input-group { background: #111827; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.35); }
+    label { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; text-align: center; }
+    input[type="number"] { width: 90%; background: #0b1228; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px; font-size: 1rem; text-align: center; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .btn { background: #3b82f6; color: #fff; border: none; border-radius: 8px; font-weight: 700; padding: 6px 0; width: 90%; margin-top: 6px; cursor: pointer; font-size: 0.9rem; }
+    .btn:active { transform: translateY(1px); }
+    .status { font-size: 0.85rem; margin-top: 4px; height: 18px; text-align: center; }
+    .status.ok { color: #86efac; }
+    .status.fail { color: #fecaca; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">Jawaban Soal Data Cleansing</div>
+
+    <div class="panel">
+      <div class="input-group">
+        <label for="input1">Jumlah pelanggan wanita Bontang</label>
+        <input id="input1" type="number" inputmode="numeric" pattern="[0-9]*" />
+        <button id="btnCheck1" class="btn">Periksa</button>
+        <div id="status1" class="status"></div>
+      </div>
+
+      <div class="input-group">
+        <label for="input2">Rata-rata umur pelanggan Berau</label>
+        <input id="input2" type="number" inputmode="numeric" pattern="[0-9]*" />
+        <button id="btnCheck2" class="btn">Periksa</button>
+        <div id="status2" class="status"></div>
+      </div>
+
+      <div class="input-group">
+        <label for="input3">Jumlah umur pelanggan</label>
+        <input id="input3" type="number" inputmode="numeric" pattern="[0-9]*" />
+        <button id="btnCheck3" class="btn">Periksa</button>
+        <div id="status3" class="status"></div>
+      </div>
+
+      <div class="input-group">
+        <label for="input4">Rata-rata tagihan</label>
+        <input id="input4" type="number" inputmode="numeric" pattern="[0-9]*" />
+        <button id="btnCheck4" class="btn">Periksa</button>
+        <div id="status4" class="status"></div>
+      </div>
+
+      <div class="input-group">
+        <label for="input5">Rata-rata tagihan Berau</label>
+        <input id="input5" type="number" inputmode="numeric" pattern="[0-9]*" />
+        <button id="btnCheck5" class="btn">Periksa</button>
+        <div id="status5" class="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const answers = ['52', '37', '33499', '87251', '77358'];
+    const inputs = [];
+    const statuses = [];
+    const buttons = [];
+
+    for (let i = 1; i <= 5; i++) {
+      inputs[i] = document.getElementById(`input${i}`);
+      statuses[i] = document.getElementById(`status${i}`);
+      buttons[i] = document.getElementById(`btnCheck${i}`);
+    }
+
+    buttons.forEach?.((btn, i) => {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const val = inputs[i].value.trim();
+        if (val === answers[i - 1]) {
+          statuses[i].textContent = 'Benar';
+          statuses[i].className = 'status ok';
+        } else if (val === '') {
+          statuses[i].textContent = '';
+          statuses[i].className = 'status';
+        } else {
+          statuses[i].textContent = 'Salah';
+          statuses[i].className = 'status fail';
+        }
+        inputs[i].value = '';
+        inputs[i].focus();
+      });
+    });
+
+    inputs.forEach?.(inp => {
+      inp.setAttribute('inputmode', 'numeric');
+      inp.setAttribute('pattern', '[0-9]*');
+      inp.setAttribute('type', 'number');
+    });
+  </script>
+</body>
+</html>
