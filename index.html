@@ -2,104 +2,171 @@
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Jawaban Soal Data Cleansing</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Numpad Validator</title>
   <style>
-    body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #0f172a; color: #e5e7eb; overflow-y: auto; }
-    .container { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; padding: 10px; box-sizing: border-box; }
-    .panel { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 400px; }
-    .title { font-weight: 800; font-size: 1.2rem; text-align: center; margin-bottom: 8px; }
-    .input-group { background: #111827; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 1px 5px rgba(0,0,0,0.3); }
-    label { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; text-align: center; line-height: 1.1; }
-    input[type="number"] { width: 95%; background: #0b1228; color: #e5e7eb; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 6px; font-size: 0.95rem; text-align: center; }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-    input[type="number"] { -moz-appearance: textfield; }
-    .btn { background: #3b82f6; color: #fff; border: none; border-radius: 6px; font-weight: 700; padding: 5px 0; width: 95%; margin-top: 4px; cursor: pointer; font-size: 0.85rem; }
-    .btn:active { transform: translateY(1px); }
-    .status { font-size: 0.85rem; margin-top: 4px; height: 16px; text-align: center; }
-    .status.ok { color: #86efac; }
-    .status.fail { color: #fecaca; }
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#60a5fa;--ok:#10b981;--err:#ef4444;--text:#e6eef8}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, sans-serif;background:linear-gradient(180deg,#071024 0%, #092033 100%);color:var(--text);display:flex;align-items:center;justify-content:center}
+    .card{width:360px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:18px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    h1{font-size:16px;margin:0 0 12px}
+    .display{background:rgba(0,0,0,0.25);padding:12px;border-radius:10px;text-align:right;font-family:monospace;font-size:18px;letter-spacing:1px;min-height:48px;display:flex;align-items:center;justify-content:flex-end}
+    .display.correct{outline:3px solid var(--ok);box-shadow:0 0 35px rgba(16,185,129,0.4)}
+    .display.wrong{outline:3px solid var(--err);box-shadow:0 0 30px rgba(239,68,68,0.4)}
+    .numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    button.key{padding:14px;border-radius:10px;border:0;background:rgba(255,255,255,0.03);color:var(--text);font-size:18px;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(0,0,0,0.25)}
+    button.key.action-key{background:rgba(255,255,255,0.04);font-weight:700}
+    .controls{display:flex;gap:10px;margin-top:12px}
+    .action{flex:1;padding:10px;border-radius:10px;border:0;background:var(--accent);color:#042033;font-weight:700;cursor:pointer}
+    .secondary{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+    .msg{height:26px;margin-top:10px;font-weight:700;text-align:center}
+    .kbd-hint{font-size:12px;color:rgba(230,238,248,0.6);margin-top:8px}
+    @keyframes shake { 0% { transform: translateX(0) } 20% { transform: translateX(-8px) } 40% { transform: translateX(8px) } 60% { transform: translateX(-6px) } 80% { transform: translateX(6px) } 100% { transform: translateX(0) } }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="title">Jawaban Soal Data Cleansing</div>
+  <div class="card" role="application" aria-label="Numpad Validator">
+    <h1>Masukkan angka (gunakan numpad di bawah)</h1>
+    <div id="display" class="display" aria-live="polite" tabindex="0"></div>
 
-    <div class="panel">
-      <div class="input-group">
-        <label for="input1">Jumlah pelanggan wanita Bontang</label>
-        <input id="input1" type="number" inputmode="numeric" pattern="[0-9]*" />
-        <button id="btnCheck1" class="btn">Periksa</button>
-        <div id="status1" class="status"></div>
-      </div>
+    <div class="numpad" id="numpad" aria-hidden="false"></div>
 
-      <div class="input-group">
-        <label for="input2">Rata-rata umur pelanggan Berau</label>
-        <input id="input2" type="number" inputmode="numeric" pattern="[0-9]*" />
-        <button id="btnCheck2" class="btn">Periksa</button>
-        <div id="status2" class="status"></div>
-      </div>
-
-      <div class="input-group">
-        <label for="input3">Jumlah umur pelanggan setelah penanganan data anomali</label>
-        <input id="input3" type="number" inputmode="numeric" pattern="[0-9]*" />
-        <button id="btnCheck3" class="btn">Periksa</button>
-        <div id="status3" class="status"></div>
-      </div>
-
-      <div class="input-group">
-        <label for="input4">Rata-rata tagihan setelah penanganan data kosong</label>
-        <input id="input4" type="number" inputmode="numeric" pattern="[0-9]*" />
-        <button id="btnCheck4" class="btn">Periksa</button>
-        <div id="status4" class="status"></div>
-      </div>
-
-      <div class="input-group">
-        <label for="input5">Rata-rata tagihan Berau setelah imputasi data</label>
-        <input id="input5" type="number" inputmode="numeric" pattern="[0-9]*" />
-        <button id="btnCheck5" class="btn">Periksa</button>
-        <div id="status5" class="status"></div>
-      </div>
+    <div class="controls">
+      <button id="clear" class="action secondary">Clear</button>
+      <button id="back" class="action secondary">⌫</button>
+      <button id="submit" class="action">Submit</button>
     </div>
+
+    <div class="msg" id="msg" aria-live="polite"></div>
+    <div class="kbd-hint">Anda bisa juga mengetik dari keyboard. Enter = Submit, Backspace = ⌫</div>
   </div>
 
   <script>
-    const answers = ['52', '37', '33401', '87251', '77358'];
-    const inputs = [];
-    const statuses = [];
-    const buttons = [];
+    const TARGET = '174';
+    const display = document.getElementById('display');
+    const numpad = document.getElementById('numpad');
+    const clearBtn = document.getElementById('clear');
+    const backBtn = document.getElementById('back');
+    const submitBtn = document.getElementById('submit');
+    const msgEl = document.getElementById('msg');
 
-    for (let i = 1; i <= 5; i++) {
-      inputs[i] = document.getElementById(`input${i}`);
-      statuses[i] = document.getElementById(`status${i}`);
-      buttons[i] = document.getElementById(`btnCheck${i}`);
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function makeTone(frequency, duration, type='square', volume=0.8){
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.value = frequency;
+      g.gain.value = 0.0001;
+      o.connect(g); g.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      o.start(now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + duration / 1000);
+      o.stop(now + duration / 1000 + 0.05);
     }
 
-    buttons.forEach?.((btn, i) => {
-      if (!btn) return;
-      btn.addEventListener('click', () => {
-        const val = inputs[i].value.trim();
-        if (val === answers[i - 1]) {
-          statuses[i].textContent = 'Benar';
-          statuses[i].className = 'status ok';
-        } else if (val === '') {
-          statuses[i].textContent = '';
-          statuses[i].className = 'status';
-        } else {
-          statuses[i].textContent = 'Salah';
-          statuses[i].className = 'status fail';
-        }
-        inputs[i].value = '';
-        inputs[i].focus();
-      });
+    function playSuccess(){
+      // longer, bright success melody
+      makeTone(700, 150, 'triangle', 0.9);
+      setTimeout(() => makeTone(900, 180, 'square', 0.85), 140);
+      setTimeout(() => makeTone(1200, 200, 'triangle', 0.8), 300);
+      setTimeout(() => makeTone(1400, 220, 'triangle', 0.75), 480);
+      setTimeout(() => makeTone(1000, 300, 'sine', 0.7), 700);
+      speak('Jawaban benar!');
+    }
+
+    function playFailure(){
+      makeTone(150, 200, 'sawtooth', 0.9);
+      setTimeout(() => makeTone(100, 180, 'square', 0.9), 150);
+      speak('Jawaban salah!');
+    }
+
+    // Speech synthesis function
+    function speak(text){
+      if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'id-ID';
+        utter.pitch = 1;
+        utter.rate = 1;
+        utter.volume = 1;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    let value = '';
+    let allowInput = true;
+
+    function render(){
+      display.textContent = value || '\u2014';
+      display.classList.remove('correct','wrong');
+      msgEl.textContent = '';
+      msgEl.style.color = '';
+      display.style.animation = '';
+    }
+
+    const keys = ['1','2','3','4','5','6','7','8','9','back','0','reset'];
+    keys.forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'key';
+      b.type = 'button';
+      if (k === 'back') {
+        b.textContent = '⌫';
+        b.classList.add('action-key');
+        b.addEventListener('click', () => { if (allowInput) backspace(); });
+      } else if (k === 'reset') {
+        b.textContent = 'C';
+        b.classList.add('action-key');
+        b.addEventListener('click', () => { if (allowInput) clearAll(); });
+      } else {
+        b.textContent = k;
+        b.addEventListener('click', () => { if (allowInput) appendDigit(k); });
+      }
+      numpad.appendChild(b);
     });
 
-    inputs.forEach?.(inp => {
-      inp.setAttribute('inputmode', 'numeric');
-      inp.setAttribute('pattern', '[0-9]*');
-      inp.setAttribute('type', 'number');
+    function appendDigit(d){
+      if(value.length >= 30) return;
+      value += d;
+      display.textContent = value;
+    }
+    function backspace(){ value = value.slice(0,-1); display.textContent = value || '\u2014'; }
+    function clearAll(){ value = ''; display.textContent = '\u2014'; }
+
+    function validate(){
+      allowInput = false;
+      const isCorrect = (value === TARGET);
+      if(isCorrect){
+        display.classList.add('correct');
+        msgEl.textContent = 'Benar ✅';
+        msgEl.style.color = 'var(--ok)';
+        playSuccess();
+      } else {
+        display.classList.add('wrong');
+        msgEl.textContent = 'Salah ❌';
+        msgEl.style.color = 'var(--err)';
+        display.style.animation = 'shake 420ms';
+        playFailure();
+      }
+      value = '';
+      setTimeout(() => { display.textContent = '\u2014'; }, 50);
+      setTimeout(() => { allowInput = true; }, 1000);
+    }
+
+    clearBtn.addEventListener('click', () => clearAll());
+    backBtn.addEventListener('click', () => backspace());
+    submitBtn.addEventListener('click', () => validate());
+
+    window.addEventListener('keydown', (e) => {
+      if (!allowInput) return;
+      if (e.key >= '0' && e.key <= '9') { appendDigit(e.key); e.preventDefault(); }
+      else if (e.key === 'Backspace') { backspace(); e.preventDefault(); }
+      else if (e.key === 'Enter') { validate(); e.preventDefault(); }
+      else if (e.key === 'Escape') { clearAll(); }
     });
+
+    render();
+    display.focus();
   </script>
 </body>
 </html>
